@@ -1,0 +1,116 @@
+<%# Zeit je Hauptprojekt: ein Jahr, Anteile je Person (Spalte = 100 %) oder
+    je Projekt (Zeile = 100 %). Jahr (params[:project_shares_year]), Lesart
+    (settings[:mode]) und Personen (settings[:user_ids]) kommen über die
+    Formulare; Redmine setzt den Block per Ajax neu ein. %>
+<% shares = RedmineWorkHours::YearShares.new(user, user_ids: settings[:user_ids], year: params[:project_shares_year]) %>
+<% mode = RedmineWorkHours::YearShares::MODES.include?(settings[:mode].to_s) ? settings[:mode].to_s : 'person' %>
+
+<div class="contextual">
+  <%= link_to_function sprite_icon('settings', l(:label_options)), "$('##{block}-settings').toggle();",
+                       class: 'icon-only icon-settings', title: l(:label_options) %>
+</div>
+
+<h3 class="wh-title">
+  <%= l('my.blocks.project_shares') %>
+  <span class="wh-total">
+    <%= shares.year %><%= " · #{l(:label_work_hours_until, date: format_date(shares.finish))}" if shares.current? %>
+  </span>
+</h3>
+
+<div id="<%= block %>-settings" style="display: none;">
+  <%= form_tag(my_page_path, remote: true) do %>
+    <%= hidden_field_tag 'project_shares_year', shares.year, id: nil %>
+    <%= hidden_field_tag "settings[#{block}][user_ids][]", '', id: nil %>
+    <fieldset class="wh-people-choice">
+      <legend><%= l(:label_work_hours_people) %></legend>
+      <% shares.selectable_users.each do |person| %>
+        <label>
+          <%= check_box_tag "settings[#{block}][user_ids][]", person.id, shares.selected?(person), id: nil %>
+          <%= person.name %>
+        </label>
+      <% end %>
+    </fieldset>
+    <p>
+      <%= submit_tag l(:button_save) %>
+      <%= link_to_function l(:button_cancel), "$('##{block}-settings').toggle();" %>
+    </p>
+  <% end %>
+</div>
+
+<%= form_tag(my_page_path, remote: true, class: 'wh-nav') do %>
+  <%= hidden_field_tag 'project_shares_year', shares.year, id: nil %>
+  <%= hidden_field_tag "settings[#{block}][mode]", mode, id: nil %>
+  <span class="wh-steps">
+    <button type="submit" name="project_shares_year" value="<%= shares.previous_year || shares.year %>" class="wh-step"
+            <%= 'disabled' unless shares.previous_year %> title="<%= l(:label_work_hours_year_previous) %>"
+            aria-label="<%= l(:label_work_hours_year_previous) %>"><%= sprite_icon('angle-left') %></button>
+    <span class="wh-nav-label"><strong><%= shares.year %></strong></span>
+    <button type="submit" name="project_shares_year" value="<%= shares.next_year || shares.year %>" class="wh-step"
+            <%= 'disabled' unless shares.next_year %> title="<%= l(:label_work_hours_year_next) %>"
+            aria-label="<%= l(:label_work_hours_year_next) %>"><%= sprite_icon('angle-right') %></button>
+  </span>
+  <span class="wh-switch" role="group" aria-label="<%= l(:label_work_hours_mode) %>">
+    <% RedmineWorkHours::YearShares::MODES.each do |option| %>
+      <button type="submit" name="settings[<%= block %>][mode]" value="<%= option %>" class="wh-switch-option"
+              aria-pressed="<%= option == mode %>"><%= l("label_work_hours_mode_#{option}") %></button>
+    <% end %>
+  </span>
+<% end %>
+
+<p class="wh-explain"><%= l("text_work_hours_mode_#{mode}") %></p>
+
+<% if shares.rows.empty? %>
+  <p class="wh-empty"><%= l(:text_work_hours_no_entries_year) %></p>
+<% else %>
+  <div class="wh-table-wrap">
+    <table class="wh-table">
+      <thead>
+        <tr>
+          <th scope="col"><%= l(:label_work_hours_main_project) %></th>
+          <% shares.users.each do |person| %><th scope="col"><%= person.name %></th><% end %>
+          <th scope="col"><%= l(:label_work_hours_team) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% shares.rows.each do |row| %>
+          <tr>
+            <th scope="row">
+              <span class="wh-fill wh-dot"<%= %( style="background-color: #{row.color}").html_safe if row.color.present? %>></span><%= link_to row.project.name, project_path(row.project) %>
+            </th>
+            <% row.hours.each_with_index do |hours, index| %>
+              <% percent = shares.percent(row, index, mode) %>
+              <td<%= ' class="wh-none"'.html_safe unless hours.positive? %>>
+                <% if hours.positive? %>
+                  <span class="wh-cell-percent<%= ' wh-strong' if percent >= 40 %>"><%= percent %> %</span>
+                  <span class="wh-meter" aria-hidden="true"><span class="wh-fill" style="width: <%= percent %>%"></span></span>
+                  <span class="wh-cell-hours"><%= work_hours_duration(hours) %></span>
+                <% else %>
+                  –
+                <% end %>
+              </td>
+            <% end %>
+            <td>
+              <span class="wh-cell-percent"><%= shares.team_percent(row) %> %</span>
+              <span class="wh-meter" aria-hidden="true"><span class="wh-fill" style="width: <%= shares.team_percent(row) %>%"></span></span>
+              <span class="wh-cell-hours"><%= work_hours_duration(row.total) %></span>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+      <tfoot>
+        <tr class="wh-sum">
+          <th scope="row"><%= l(:label_work_hours_total_without_absence) %></th>
+          <% shares.user_totals.each do |hours| %><td><%= work_hours_duration(hours) %></td><% end %>
+          <td><%= work_hours_duration(shares.total) %></td>
+        </tr>
+        <% if shares.absences.sum.positive? %>
+          <tr class="wh-absent-row">
+            <th scope="row"><%= l(:label_work_hours_absent_long) %></th>
+            <% shares.absences.each do |hours| %><td><%= hours.positive? ? work_hours_duration(hours) : '–' %></td><% end %>
+            <td><%= work_hours_duration(shares.absences.sum) %></td>
+          </tr>
+        <% end %>
+      </tfoot>
+    </table>
+  </div>
+<% end %>

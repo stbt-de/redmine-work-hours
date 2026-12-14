@@ -1,0 +1,66 @@
+de:
+  my:
+    blocks:
+      my_week: Wochenstunden
+      team_hours: Zeiten im Team
+      project_shares: Zeit je Hauptprojekt
+
+  # Mein Konto / Benutzerverwaltung
+  label_work_hours: Arbeitszeit
+  text_work_hours_info: "Stunden je Wochentag, z. B. Mo–Do 8, Fr 6. Daraus kommen Tagesziel und Wochenziel in den Blöcken „Wochenstunden“ und „Zeiten im Team“. Leer lassen, wenn du kein festes Ziel willst."
+  label_work_hours_absence_issues: Abwesenheits-Tickets
+  text_work_hours_absence_info: "Nummern der Tickets für Urlaub und Krankheit, mit Komma getrennt. Stunden darauf zählen als erfüllte Arbeitszeit, aber nicht als Zeit für ein Projekt."
+  text_work_hours_absence_found: "Erkannt:"
+
+  # Gemeinsames
+  label_work_hours_total: "%{total} von %{target}"
+  label_work_hours_week_number: "KW %{number}"
+  label_work_hours_week_previous: Vorige Woche
+  label_work_hours_week_next: Nächste Woche
+  label_work_hours_week_current: Diese Woche
+  label_work_hours_last_week: Vorwoche
+  label_work_hours_week_chart: Gebuchte Stunden je Tag
+  label_work_hours_day_target: "Ziel %{hours}"
+  label_work_hours_entries: Buchungen ansehen
+  label_work_hours_absent: Abwesend
+  label_work_hours_absent_long: "Abwesend (Urlaub, krank)"
+  label_work_hours_absent_hours: "%{hours} abwesend"
+  label_work_hours_on_target: passt
+  label_work_hours_short: "%{hours} zu wenig"
+  label_work_hours_over: "%{hours} mehr"
+  label_work_hours_missing: "es fehlen %{hours}"
+  label_work_hours_missing_percent: "%{percent} % fehlen"
+  label_work_hours_complete: Vollständig
+  label_work_hours_logged_of: "%{total} von %{target} gebucht"
+  label_work_hours_people: Personen
+  date_format_work_hours_day: "%d.%m."
+
+  # Wochenstunden
+  label_work_hours_week_of: "Wochenstunden: %{name}"
+  label_work_hours_week_target: Wochenziel (Stunden)
+  label_work_hours_week_user: Stunden von
+  label_work_hours_top_project: "Meiste Zeit: %{project} (%{hours})"
+  text_work_hours_own: "Das Ziel kommt aus deiner Arbeitszeit."
+  text_work_hours_fixed: "Das Wochenziel folgt der Arbeitszeit von %{name}. Ändern können das %{name} selbst und Admins."
+  text_work_hours_hint: "Oder Arbeitszeit je Wochentag festlegen"
+  button_work_hours_change: "Ändern"
+
+  # Zeiten im Team
+  label_work_hours_per_day: "Je Tag, Strich = geplante Arbeitszeit"
+  label_work_hours_projects: Projekte
+  text_work_hours_nothing_logged: In dieser Woche ist nichts gebucht.
+  text_work_hours_default_target: "Keine Arbeitszeit hinterlegt: gerechnet mit 40 h."
+
+  # Zeit je Hauptprojekt
+  label_work_hours_main_project: Hauptprojekt
+  label_work_hours_team: Team
+  label_work_hours_until: "bis %{date}"
+  label_work_hours_year_previous: Voriges Jahr
+  label_work_hours_year_next: Nächstes Jahr
+  label_work_hours_mode: Lesart
+  label_work_hours_mode_person: Anteil je Person
+  label_work_hours_mode_project: Anteil je Projekt
+  text_work_hours_mode_person: "Jede Spalte ergibt 100 %: So verteilt sich die gebuchte Zeit einer Person auf die Hauptprojekte."
+  text_work_hours_mode_project: "Jede Zeile ergibt 100 %: So verteilt sich die Zeit eines Hauptprojekts auf die Personen. Die Spalte Team zeigt den Anteil am Ganzen."
+  label_work_hours_total_without_absence: Gesamt ohne Abwesenheit
+  text_work_hours_no_entries_year: In diesem Jahr gibt es keine Buchungen, die du sehen darfst.

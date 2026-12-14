@@ -1,0 +1,99 @@
+<%# Zeiten im Team: eine Woche (ohne Angabe die Vorwoche) für mehrere
+    Personen – gebucht gegen die Arbeitszeit, aufgeklappt je Tag und nach
+    Hauptprojekt. Woche (params[:team_hours_start]) und Personen
+    (settings[:user_ids]) kommen über die Formulare: Redmine speichert die
+    Einstellung und setzt den Block per Ajax neu ein. %>
+<% team = RedmineWorkHours::TeamWeek.new(user, user_ids: settings[:user_ids], date: params[:team_hours_start]) %>
+
+<div class="contextual">
+  <%= link_to_function sprite_icon('settings', l(:label_options)), "$('##{block}-settings').toggle();",
+                       class: 'icon-only icon-settings', title: l(:label_options) %>
+</div>
+
+<h3 class="wh-title">
+  <%= l('my.blocks.team_hours') %>
+  <span class="wh-total">
+    <%= l(:label_work_hours_total, total: work_hours_duration(team.total), target: work_hours_duration(team.target)) %>
+  </span>
+</h3>
+
+<div id="<%= block %>-settings" style="display: none;">
+  <%= form_tag(my_page_path, remote: true) do %>
+    <%= hidden_field_tag 'team_hours_start', team.start.iso8601, id: nil %>
+    <%# Leere Auswahl kommt sonst gar nicht an: dann gelten wieder alle %>
+    <%= hidden_field_tag "settings[#{block}][user_ids][]", '', id: nil %>
+    <fieldset class="wh-people-choice">
+      <legend><%= l(:label_work_hours_people) %></legend>
+      <% team.selectable_users.each do |person| %>
+        <label>
+          <%= check_box_tag "settings[#{block}][user_ids][]", person.id, team.selected?(person), id: nil %>
+          <%= person.name %>
+        </label>
+      <% end %>
+    </fieldset>
+    <p>
+      <%= submit_tag l(:button_save) %>
+      <%= link_to_function l(:button_cancel), "$('##{block}-settings').toggle();" %>
+    </p>
+  <% end %>
+</div>
+
+<%= form_tag(my_page_path, remote: true, class: 'wh-nav') do %>
+  <%= hidden_field_tag 'team_hours_start', team.start.iso8601, id: nil %>
+  <%= hidden_field_tag "settings[#{block}][shown]", '1', id: nil %>
+  <span class="wh-steps">
+    <button type="submit" name="team_hours_start" value="<%= team.previous_start.iso8601 %>"
+            class="wh-step" title="<%= l(:label_work_hours_week_previous) %>"
+            aria-label="<%= l(:label_work_hours_week_previous) %>"><%= sprite_icon('angle-left') %></button>
+    <span class="wh-nav-label">
+      <strong><%= l(:label_work_hours_week_number, number: team.number) %></strong>
+      <span><%= work_hours_day_range(team.start, team.finish) %><%= " · #{l(:label_work_hours_last_week)}" if team.last_week? %></span>
+    </span>
+    <button type="submit" name="team_hours_start" value="<%= team.next_start.iso8601 %>"
+            class="wh-step" title="<%= l(:label_work_hours_week_next) %>"
+            aria-label="<%= l(:label_work_hours_week_next) %>"><%= sprite_icon('angle-right') %></button>
+    <% unless team.last_week? %>
+      <button type="submit" name="team_hours_start" value="" class="wh-jump">
+        <%= l(:label_work_hours_last_week) %>
+      </button>
+    <% end %>
+  </span>
+<% end %>
+
+<div class="wh-team">
+  <% team.weeks.each do |week| %>
+    <details class="wh-person">
+      <summary>
+        <span class="wh-person-name">
+          <%= week.user.name %>
+          <% if week.absent_hours.positive? %>
+            <span><%= l(:label_work_hours_absent_hours, hours: work_hours_duration(week.absent_hours)) %></span>
+          <% end %>
+        </span>
+        <%= work_hours_total_bar(week) %>
+        <span class="wh-person-hours">
+          <%= work_hours_duration(week.total) %> <span>/ <%= work_hours_duration(week.target) %></span>
+        </span>
+        <span class="wh-person-gap<%= ' wh-off' if week.off_target? %>"><%= work_hours_gap(week) %></span>
+      </summary>
+      <div class="wh-person-detail">
+        <div>
+          <h4><%= l(:label_work_hours_per_day) %></h4>
+          <%= work_hours_day_columns(week) %>
+        </div>
+        <div>
+          <h4><%= l(:label_work_hours_projects) %></h4>
+          <% if week.shares.any? %>
+            <%= work_hours_share_list(week) %>
+          <% else %>
+            <p class="wh-empty"><%= l(:text_work_hours_nothing_logged) %></p>
+          <% end %>
+          <p class="wh-footer">
+            <%= link_to l(:label_work_hours_entries), work_hours_entries_path(week.user, week.start, week.finish) %>
+            <% unless week.scheduled? %><span><%= l(:text_work_hours_default_target) %></span><% end %>
+          </p>
+        </div>
+      </div>
+    </details>
+  <% end %>
+</div>

@@ -1,0 +1,97 @@
+<%# Gebuchte Stunden einer Woche je Tag, gegen ein Wochenziel.
+    Woche (params[:my_week_start]) und Benutzer (settings[:user_id]) kommen
+    über das Formular unten: Redmine speichert die Einstellung und setzt den
+    Block per Ajax neu ein (my/update_page); die Woche reist als Parameter mit.
+
+    Andere Plugins hängen sich unten an (Hook view_work_hours_my_week_bottom,
+    z. B. Time Autopilot mit den wartenden Vorschlägen). %>
+<% users = RedmineWorkHours::WeekSummary.selectable_users(user) %>
+<% person = RedmineWorkHours::WeekSummary.resolve_user(user, settings[:user_id]) %>
+<% week = RedmineWorkHours::WeekSummary.new(user, target: settings[:target_hours], user: person,
+                                             date: params[:my_week_start]) %>
+<% top = week.top_project %>
+<% schedule_editable = RedmineWorkHours::Schedule.editable?(user, person) %>
+
+<div class="contextual">
+  <%= link_to_function sprite_icon('settings', l(:label_options)), "$('##{block}-settings').toggle();",
+                       class: 'icon-only icon-settings', title: l(:label_options) %>
+</div>
+
+<%# Mehrere Instanzen (my_week, my_week__1, …) unterscheiden sich am Namen %>
+<h3 class="wh-title">
+  <%= week.own? ? l('my.blocks.my_week') : l(:label_work_hours_week_of, name: person.name) %>
+  <span class="wh-total">
+    <%= l(:label_work_hours_total, total: work_hours_duration(week.total), target: work_hours_duration(week.target)) %>
+  </span>
+</h3>
+
+<div id="<%= block %>-settings" style="display: none;">
+  <%= form_tag(my_page_path, remote: true) do %>
+    <%= hidden_field_tag 'my_week_start', week.start.iso8601, id: nil %>
+    <%= hidden_field_tag "settings[#{block}][user_id]", person.id, id: nil %>
+    <% if week.scheduled? %>
+      <p class="wh-fixed">
+        <%= week.own? ? l(:text_work_hours_own) : l(:text_work_hours_fixed, name: person.name) %>
+        <% if schedule_editable %><%= link_to l(:button_work_hours_change), work_hours_account_path(person, week.own?) %><% end %>
+      </p>
+    <% else %>
+      <p>
+        <label for="<%= block %>-target"><%= l(:label_work_hours_week_target) %></label>
+        <%= number_field_tag "settings[#{block}][target_hours]", week.target, id: "#{block}-target",
+                             min: 1, max: 168, step: 0.5, size: 5 %>
+      </p>
+      <% if schedule_editable %>
+        <p class="wh-fixed"><%= link_to l(:text_work_hours_hint), work_hours_account_path(person, week.own?) %></p>
+      <% end %>
+    <% end %>
+    <p>
+      <%= submit_tag l(:button_save) %>
+      <%= link_to_function l(:button_cancel), "$('##{block}-settings').toggle();" %>
+    </p>
+  <% end %>
+</div>
+
+<%= form_tag(my_page_path, remote: true, class: 'wh-nav') do %>
+  <%= hidden_field_tag 'my_week_start', week.start.iso8601, id: nil %>
+  <span class="wh-steps">
+    <button type="submit" name="my_week_start" value="<%= week.previous_start.iso8601 %>"
+            class="wh-step" title="<%= l(:label_work_hours_week_previous) %>"
+            aria-label="<%= l(:label_work_hours_week_previous) %>"><%= sprite_icon('angle-left') %></button>
+    <span class="wh-nav-label">
+      <strong><%= l(:label_work_hours_week_number, number: week.number) %></strong>
+      <span><%= work_hours_day_range(week.start, week.finish) %></span>
+    </span>
+    <button type="submit" name="my_week_start" value="<%= week.next_start.iso8601 %>"
+            class="wh-step" title="<%= l(:label_work_hours_week_next) %>"
+            aria-label="<%= l(:label_work_hours_week_next) %>"><%= sprite_icon('angle-right') %></button>
+    <% unless week.current? %>
+      <button type="submit" name="my_week_start" value="" class="wh-jump">
+        <%= l(:label_work_hours_week_current) %>
+      </button>
+    <% end %>
+  </span>
+  <% if users.size > 1 %>
+    <label class="wh-user">
+      <span class="wh-visually-hidden"><%= l(:label_work_hours_week_user) %></span>
+      <%= select_tag "settings[#{block}][user_id]",
+                     options_from_collection_for_select(users, :id, :name, person.id),
+                     id: "#{block}-user" %>
+    </label>
+  <% else %>
+    <%= hidden_field_tag "settings[#{block}][user_id]", person.id, id: nil %>
+  <% end %>
+<% end %>
+
+<%= work_hours_day_columns(week) %>
+
+<p class="wh-footer">
+  <% if top %>
+    <span><%= l(:label_work_hours_top_project, project: top.first.name, hours: work_hours_duration(top.last)) %></span>
+  <% end %>
+  <% if week.absent_hours.positive? %>
+    <span><%= l(:label_work_hours_absent_hours, hours: work_hours_duration(week.absent_hours)) %></span>
+  <% end %>
+  <%= link_to l(:label_work_hours_entries), work_hours_entries_path(person, week.start, week.finish) %>
+</p>
+
+<%= call_hook(:view_work_hours_my_week_bottom, week: week, person: person, block: block) %>

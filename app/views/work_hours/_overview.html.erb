@@ -1,0 +1,46 @@
+<%# Zeiten eines Zeitraums für eine Person: wie viel fehlt zur Arbeitszeit,
+    Balken nach Hauptprojekt, darunter jeder Tag gebucht gegen geplant.
+    Für andere Plugins (z. B. Team Planning im Wochenwechsel):
+
+      render 'work_hours/overview', summary: RedmineWorkHours::Summary.new(viewer, user:, from:, to:)
+
+    Dazu `helper WorkHoursHelper` im Controller und das Stylesheet work_hours. %>
+<% missing = summary.missing.round(2) %>
+<div class="wh-overview">
+  <p class="wh-overview-head">
+    <strong class="wh-overview-figure">
+      <%= missing.positive? ? l(:label_work_hours_missing_percent, percent: summary.missing_percent) : l(:label_work_hours_complete) %>
+    </strong>
+    <span>
+      <%= l(:label_work_hours_logged_of, total: work_hours_duration(summary.total), target: work_hours_duration(summary.target)) %><% if missing.positive? %>
+        · <%= l(:label_work_hours_missing, hours: work_hours_duration(missing)) %><% end %>
+    </span>
+  </p>
+  <%= work_hours_total_bar(summary) %>
+  <% if summary.shares.any? %>
+    <ul class="wh-legend">
+      <% summary.shares.each do |share| %>
+        <li><%= work_hours_fill(share) %><%= work_hours_share_name(share) %> <span><%= work_hours_duration(share.hours) %></span></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <ol class="wh-overview-days">
+    <% summary.days.each do |day| %>
+      <% gap = (day.hours - day.target).round(2) %>
+      <li>
+        <span class="wh-overview-day"><%= work_hours_day_abbr(day.date) %> <span><%= ::I18n.l(day.date, format: l(:date_format_work_hours_day)) %></span></span>
+        <span class="wh-meter" aria-hidden="true">
+          <span class="wh-bar-fill" style="width: <%= day.target.positive? ? [(day.hours * 100 / day.target).round(1), 100].min : (day.hours.positive? ? 100 : 0) %>%">
+            <% day.segments.each do |share| %><%= work_hours_fill(share, "flex: #{share.hours.round(2)} 0 0") %><% end %>
+          </span>
+        </span>
+        <span class="wh-overview-hours"><%= day.hours.positive? ? work_hours_duration(day.hours) : '–' %> <span>/ <%= work_hours_duration(day.target) %></span></span>
+        <span class="wh-overview-note<%= ' wh-off' if gap.negative? %>">
+          <%= if gap.negative? then l(:label_work_hours_missing, hours: work_hours_duration(gap.abs))
+              elsif gap.positive? then l(:label_work_hours_over, hours: work_hours_duration(gap))
+              else l(:label_work_hours_on_target) end %>
+        </span>
+      </li>
+    <% end %>
+  </ol>
+</div>

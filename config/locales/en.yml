@@ -1,0 +1,66 @@
+en:
+  my:
+    blocks:
+      my_week: Weekly hours
+      team_hours: Team hours
+      project_shares: Time per main project
+
+  # My account / user administration
+  label_work_hours: Working hours
+  text_work_hours_info: "Hours per weekday, e.g. Mon–Thu 8, Fri 6. They give the daily and weekly target in the blocks “Weekly hours” and “Team hours”. Leave empty if you do not want a fixed target."
+  label_work_hours_absence_issues: Absence issues
+  text_work_hours_absence_info: "Numbers of the issues for holiday and sick leave, separated by commas. Hours logged on them count as working hours done, but not as time for a project."
+  text_work_hours_absence_found: "Found:"
+
+  # Shared
+  label_work_hours_total: "%{total} of %{target}"
+  label_work_hours_week_number: "Week %{number}"
+  label_work_hours_week_previous: Previous week
+  label_work_hours_week_next: Next week
+  label_work_hours_week_current: This week
+  label_work_hours_last_week: Last week
+  label_work_hours_week_chart: Hours logged per day
+  label_work_hours_day_target: "Target %{hours}"
+  label_work_hours_entries: View entries
+  label_work_hours_absent: Absent
+  label_work_hours_absent_long: "Absent (holiday, sick)"
+  label_work_hours_absent_hours: "%{hours} absent"
+  label_work_hours_on_target: on target
+  label_work_hours_short: "%{hours} short"
+  label_work_hours_over: "%{hours} over"
+  label_work_hours_missing: "%{hours} missing"
+  label_work_hours_missing_percent: "%{percent} % missing"
+  label_work_hours_complete: Complete
+  label_work_hours_logged_of: "%{total} of %{target} logged"
+  label_work_hours_people: People
+  date_format_work_hours_day: "%b %-d"
+
+  # Weekly hours
+  label_work_hours_week_of: "Weekly hours: %{name}"
+  label_work_hours_week_target: Weekly target (hours)
+  label_work_hours_week_user: Hours of
+  label_work_hours_top_project: "Most time: %{project} (%{hours})"
+  text_work_hours_own: "The target comes from your working hours."
+  text_work_hours_fixed: "The weekly target follows the working hours of %{name}. Only %{name} and administrators can change them."
+  text_work_hours_hint: "Or set working hours per weekday"
+  button_work_hours_change: "Change"
+
+  # Team hours
+  label_work_hours_per_day: "Per day, line = planned working hours"
+  label_work_hours_projects: Projects
+  text_work_hours_nothing_logged: Nothing was logged in this week.
+  text_work_hours_default_target: "No working hours set: calculated with 40 h."
+
+  # Time per main project
+  label_work_hours_main_project: Main project
+  label_work_hours_team: Team
+  label_work_hours_until: "until %{date}"
+  label_work_hours_year_previous: Previous year
+  label_work_hours_year_next: Next year
+  label_work_hours_mode: Reading
+  label_work_hours_mode_person: Share per person
+  label_work_hours_mode_project: Share per project
+  text_work_hours_mode_person: "Each column adds up to 100 %: how a person's logged time is spread across the main projects."
+  text_work_hours_mode_project: "Each row adds up to 100 %: how a main project's time is spread across the people. The Team column shows the share of the whole."
+  label_work_hours_total_without_absence: Total without absence
+  text_work_hours_no_entries_year: There are no time entries in this year that you may see.

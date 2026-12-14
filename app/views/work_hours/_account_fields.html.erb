@@ -1,0 +1,33 @@
+<%# Arbeitszeit je Wochentag und Abwesenheits-Tickets in „Mein Konto“ bzw. in
+    der Benutzerverwaltung (Hook view_my_account_preferences /
+    view_users_form_preferences) %>
+<% person = user %>
+<% if person&.persisted? && RedmineWorkHours::Schedule.editable?(User.current, person) %>
+  <% hours = RedmineWorkHours::Schedule.new(person).hours || {} %>
+  <% absence = RedmineWorkHours::Absence.new(person) %>
+  <p id="work-hours" class="wh-account-row">
+    <label><%= l(:label_work_hours) %></label>
+    <span class="wh-account-days">
+      <% (1..7).each do |cwday| %>
+        <label>
+          <span><%= ::I18n.t('date.abbr_day_names')[cwday % 7] %></span>
+          <%= number_field_tag "work_hours[#{cwday}]", (hours[cwday].to_f.positive? ? format('%g', hours[cwday].round(2)) : ''),
+                               id: nil, min: 0, max: 24, step: 0.25, placeholder: '0' %>
+        </label>
+      <% end %>
+    </span>
+    <em class="info"><%= l(:text_work_hours_info) %></em>
+  </p>
+  <p id="work-hours-absence" class="wh-account-row">
+    <label for="work_hours_absence_issues"><%= l(:label_work_hours_absence_issues) %></label>
+    <%= text_field_tag 'absence_issues', absence.text, id: 'work_hours_absence_issues', size: 30, placeholder: '#123, #456' %>
+    <em class="info">
+      <%= l(:text_work_hours_absence_info) %>
+      <% found = absence.issues(User.current) %>
+      <% if found.any? %>
+        <br><%= l(:text_work_hours_absence_found) %>
+        <%= safe_join(found.map { |issue| link_to("##{issue.id} #{issue.subject}", issue_path(issue)) }, ' · ') %>
+      <% end %>
+    </em>
+  </p>
+<% end %>
